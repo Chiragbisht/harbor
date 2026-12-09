@@ -368,7 +368,13 @@ impl GitPanel {
         let dir_changed = self.dir.borrow().as_deref() != Some(dir.as_str());
         if dir_changed {
             *self.dir.borrow_mut() = Some(dir.clone());
-            self.path.set_text(&dir);
+            // Show the home folder as ~ (the tooltip keeps the full path).
+            let home = gtk::glib::home_dir().to_string_lossy().to_string();
+            let short = match dir.strip_prefix(&home) {
+                Some(rest) if rest.is_empty() || rest.starts_with('/') => format!("~{rest}"),
+                _ => dir.clone(),
+            };
+            self.path.set_text(&short);
             self.path.set_tooltip_text(Some(&dir));
             self.say("");
         }

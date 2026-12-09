@@ -1,60 +1,70 @@
-# Harbor
+<p align="center">
+  <img src="assets/local.chirag.Harbor.svg" width="96" alt="Harbor logo">
+</p>
 
-A small, fast Linux desktop app for running several [Claude Code](https://claude.com/product/claude-code) sessions side by side, with git at hand.
+<h1 align="center">Harbor</h1>
 
-Native Rust + GTK4. No browser engine: about 1 MB on disk and ~75 MB of memory with a session open.
+<p align="center">
+  Run several Claude Code sessions side by side, with git right next to them.<br>
+  A small, fast Linux desktop app. Native Rust + GTK4, about 1 MB.
+</p>
 
-## What it does
+<p align="center">
+  <img src="docs/main.png" alt="Harbor: sessions on the left, a chat in the middle, source control on the right">
+</p>
 
-- **Code space**: add repo folders, run sessions in them as a **chat** view, Claude's own **terminal**, or a plain **shell**. Each session can work in its own git worktree so parallel sessions never edit the same files.
-- **General space**: a general agent that does tasks itself or starts sessions (each in `~/Harbor/<name>`) that work in parallel and report back when they finish.
-- **Master chats** in both spaces that plan work and hand tasks to sessions through `harbor ctl`.
-- **Source control panel** like VS Code's: staged / changes with your VS Code file icons, commit, push, pull, a commit graph, and full-size diffs.
-- **Files view** with a folder tree and a syntax-highlighted file viewer.
-- **Terminals panel** per session for dev servers and builds, each restartable with an optional start command.
-- Live status for every session (working / ready / waiting for you), desktop notifications, 5-hour and weekly limit meters.
-- **Multiple Claude accounts**: the Accounts screen (bottom of the sidebar) lists each account with its email and plan, adds one (a folder in `~/.claude-accounts/<name>` plus Claude's own browser sign-in), signs in again, or removes one (its folder goes to the Trash). Each session picks its account; Harbor runs it with `CLAUDE_CONFIG_DIR` set to that folder, so logins never mix.
+## What you see
 
-## Privacy and permissions
+- **Left: your sessions.** Grouped by repo, each with its branch, account and a status dot (working, ready, or waiting for you). Start a new one with **New session**: a chat, Claude's own terminal, or a plain shell. Sessions that don't belong to a repo go under **Home**.
+- **Middle: the session.** Chat with Claude, pick the model, effort and permission mode, and see what it's doing in the background. Switch to **Claude terminal** any time without stopping the work. The 5-hour and weekly limit meters sit next to the input.
+- **Bottom: terminals.** Open as many shells per session as you like for dev servers and builds, and restart any of them with one click.
+- **Right: source control and files.** Staged and changed files with your VS Code file icons, commit, push, pull, and a commit graph. Click a file to see its diff, or browse the folder tree and read code with syntax highlighting.
+- **Top: tabs** for the sessions you have open. They keep running when you switch away.
 
-Harbor is a local wrapper. It runs the `claude` CLI and `git` you already have, as your user, the same way a terminal would, so it needs no special permissions and stores no tokens of its own.
+Two more things live in the sidebar:
 
-- Signing in is Claude Code's own flow (`claude auth login`) in your browser; Harbor never sees a password.
-- Git uses whatever already works on your machine (SSH keys, `gh`, a credential helper).
-- The master chats are pre-approved to run `harbor ctl` (and only that) so they can direct sessions without asking each time.
-- The limit meters come from Claude Code's own reports after each turn. When there's nothing yet, Harbor may ask Anthropic's usage endpoint once, using the account's existing Claude login, and sends it nowhere else.
-- The `harbor ctl` socket lives in `$XDG_RUNTIME_DIR` and is private to your user.
+- **Master chat** plans work and hands tasks to your sessions.
+- **General** (the switch at the top) is a space for non-code work: a general agent that does tasks itself or starts sessions that work in parallel and report back.
 
-## Requirements
+| Diffs | Code | Accounts |
+| --- | --- | --- |
+| <img src="docs/diff.png" alt="Diff of a changed file"> | <img src="docs/files.png" alt="File tree and code viewer"> | <img src="docs/accounts.png" alt="Accounts screen"> |
 
-- Linux with GTK 4.12+, VTE 0.76+ (GTK4 build) and GtkSourceView 5
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) on your `PATH`, logged in
-- Rust (stable) to build
-- Optional: VS Code (for its file icons), `git`, ImageMagick (`magick`, to render icon sizes)
+## Install
 
-Fedora:
+You need Linux with GTK 4.12+, VTE 0.76+ (GTK4) and GtkSourceView 5, plus [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and Rust.
 
 ```sh
+# Fedora
 sudo dnf install gtk4-devel vte291-gtk4-devel gtksourceview5-devel
-```
-
-Debian / Ubuntu:
-
-```sh
+# Debian / Ubuntu
 sudo apt install libgtk-4-dev libvte-2.91-gtk4-dev libgtksourceview-5-dev
-```
 
-## Build and install
-
-```sh
+git clone https://github.com/Chiragbisht/harbor.git
+cd harbor
 ./install.sh
 ```
 
-This builds a release binary, installs it to `~/.local/bin/harbor`, and adds the icon and a desktop entry. Nothing needs root.
+This puts `harbor` in `~/.local/bin` and adds it to your app menu. Nothing needs root.
 
-## `harbor ctl`
+## Several Claude accounts
 
-The running app listens on a local socket (`$XDG_RUNTIME_DIR/harbor.sock`). The master chats use it to direct sessions:
+Open **Accounts** at the bottom of the sidebar to add a login (for example "work"), sign in again, or remove one. Each session picks its account, so logins never mix. Accounts are plain folders in `~/.claude-accounts/<name>`, the same ones Claude Code uses with `CLAUDE_CONFIG_DIR`.
+
+## Privacy
+
+Harbor is a local wrapper. It runs the `claude` and `git` you already have, as your user, like a terminal would. It needs no special permissions and stores no tokens.
+
+- Signing in is Claude Code's own browser flow. Harbor never sees a password.
+- Git uses whatever already works on your machine (SSH keys, `gh`, a credential helper).
+- The limit meters come from Claude Code's own reports. If there's nothing yet, Harbor may ask Anthropic's usage endpoint once with the account's existing login.
+
+<details>
+<summary><b>For developers</b></summary>
+
+### `harbor ctl`
+
+The running app listens on `$XDG_RUNTIME_DIR/harbor.sock` (private to your user). The master chats use it to direct sessions, and you can too:
 
 ```sh
 harbor ctl list
@@ -64,7 +74,7 @@ harbor ctl new <project> <name> [--worktree] [--account A] [--model M] -- <task>
 harbor ctl spawn <name> [--account A] [--model M] -- <task>
 ```
 
-## Development
+### Testing
 
 `devtools/` runs Harbor in a hidden Xvfb display with its own config and socket, so a test copy never touches your real one:
 
@@ -74,7 +84,7 @@ devtools/run-x.sh /tmp/harbor-test
 devtools/stop-x.sh
 ```
 
-## Layout
+### Layout
 
 ```
 src/main.rs          start-up, theme, `harbor ctl` entry point
@@ -92,6 +102,8 @@ src/ui/files.rs      files tree
 src/ui/diff.rs       diff and file pages
 src/ui/dock.rs       per-session terminals
 ```
+
+</details>
 
 ## License
 
