@@ -305,3 +305,59 @@ pub fn slug(s: &str) -> String {
         out.chars().take(30).collect()
     }
 }
+
+/// Where extra accounts live (one folder each, used as CLAUDE_CONFIG_DIR).
+pub fn accounts_root() -> PathBuf {
+    gtk::glib::home_dir().join(".claude-accounts")
+}
+
+/// What Harbor can tell about an account from Claude Code's own files (nothing is sent anywhere).
+#[derive(Clone, Debug, Default)]
+pub struct AccountInfo {
+    pub email: Option<String>,
+    pub plan: Option<String>,
+    pub signed_in: bool,
+}
+
+pub fn account_info(acc: &Account) -> AccountInfo {
+    let read = |p: PathBuf| -> Option<serde_json::Value> {
+        fs::read_to_string(p).ok().and_then(|t| serde_json::from_str(&t).ok())
+    };
+    // The default login keeps its profile in ~/.claude.json; others inside their own folder.
+    let profile = match &acc.dir {
+        Some(d) => d.join(".claude.json"),
+        None => gtk::glib::home_dir().join(".claude.json"),
+    };
+    let email = read(profile).and_then(|v| v["oauthAccount"]["emailAddress"].as_str().map(String::from));
+    let cred = read(acc.config_dir().join(".credentials.json"));
+    let oauth = cred.as_ref().map(|c| c["claudeAiOauth"].clone()).unwrap_or_default();
+    let signed_in = oauth["refreshToken"].as_str().is_some() || oauth["accessToken"].as_str().is_some();
+    let sub = oauth["subscriptionType"].as_str().unwrap_or("");
+    let tier = oauth["rateLimitTier"].as_str().unwrap_or("");
+    let plan = match sub {
+        "" => None,
+        "pro" => Some("Pro".to_string()),
+        "max" => Some(if tier.contains("20x") { "Max 20x" } else { "Max 5x" }.to_string()),
+        "team" => Some(if tier.contains("max") { "Team Premium" } else { "Team Standard" }.to_string()),
+        "enterprise" => Some("Enterprise".to_string()),
+        other => Some(other.to_string()),
+    };
+    AccountInfo { email, plan, signed_in }
+}
+
+/// Account names become folder names: letters, digits, - and _.
+pub fn check_account_name(name: &str) -> Result<(), String> {
+    if name.is_empty() {
+        return Err("Give the account a name, like work".into());
+    }
+    if name == "main" {
+        return Err("\"main\" is the default account".into());
+    }
+    if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err("Use only letters, numbers, - and _".into());
+    }
+    if accounts_root().join(name).exists() {
+        return Err(format!("There is already an account called \"{name}\""));
+    }
+    Ok(())
+}

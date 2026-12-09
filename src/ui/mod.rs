@@ -1,5 +1,6 @@
 //! The main window: title-bar tabs, session sidebar, terminals, git panel.
 
+mod accounts;
 mod chat;
 mod diff;
 mod dock;
@@ -390,8 +391,19 @@ pub fn build(gapp: &gtk::Application) {
         .vexpand(true)
         .build();
     side.append(&list_scroll);
-    let footer = label("", &["footer"]);
-    side.append(&footer);
+    let footer = label("", &[]);
+    footer.set_hexpand(true);
+    let accounts_btn = gtk::Button::new();
+    accounts_btn.add_css_class("ghost");
+    let ab = hbox(6, &[]);
+    ab.append(&gtk::Image::from_icon_name("avatar-default-symbolic"));
+    ab.append(&gtk::Label::new(Some("Accounts")));
+    accounts_btn.set_child(Some(&ab));
+    accounts_btn.set_tooltip_text(Some("Claude accounts: add, sign in, remove"));
+    let foot = hbox(8, &["footer"]);
+    foot.append(&footer);
+    foot.append(&accounts_btn);
+    side.append(&foot);
 
     // Center.
     let stack = gtk::Stack::new();
@@ -475,6 +487,8 @@ pub fn build(gapp: &gtk::Application) {
     {
         let a = app.clone();
         master_row.connect_clicked(move |_| a.open_master());
+        let a = app.clone();
+        accounts_btn.connect_clicked(move |_| a.accounts_dialog());
         let a = app.clone();
         space_btns[1].connect_toggled(move |t| {
             a.set_space(if t.is_active() { model::Space::General } else { model::Space::Code });

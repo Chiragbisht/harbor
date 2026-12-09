@@ -165,8 +165,9 @@ list.sessions > row:hover .card .ghost, list.sessions > row:selected .card .ghos
 
 .footer {
   border-top: 1px solid rgba(237, 237, 237, 0.08);
-  padding: 12px 20px; color: #85858b; font-size: 12px;
+  padding: 6px 8px 6px 20px; color: #85858b; font-size: 12px;
 }
+.footer button.ghost { font-size: 12px; min-height: 28px; }
 
 /* berth lights */
 .sdot { min-width: 8px; min-height: 8px; border-radius: 99px; background: #48484e; }
@@ -411,3 +412,9 @@ textview.code-view border, textview.code-view border.left, textview.code-view gu
   background: #1e1e21; border: none; box-shadow: none;
 }
 textview.code-view gutter { padding-right: 8px; }
+
+/* ---------- accounts ---------- */
+.acct-badge {
+  min-width: 32px; min-height: 32px; border-radius: 99px;
+  background: #2c2c31; color: #ededed; font-weight: 600; font-size: 14px;
+}
