@@ -1,0 +1,413 @@
+/* Harbor. Direction (unslop): steady, watchful, a little nautical. World: a harbor at night.
+   Signature: berth lights (white = working, green = ready, amber = waiting for you).
+
+   Graphite ramp   deepest #18181b · page #1e1e21 · card #242428 · raised #2c2c31 (one step lighter than pure graphite, per the user)
+   Hairline        rgba(237,237,237,0.08)
+   Text            primary #ededed · secondary #a1a1a6 · muted #85858b
+   Accent          harbor light #e5a443 (needs-you, focus, switches only)
+   Semantic        positive #4cc38a · negative #e5484d
+   Motion          cubic-bezier(0.22, 1, 0.36, 1); 150ms hover, 200ms menus, 300ms+ entrances
+   Spacing         4px grid; radius: tag 4 · control 8 · card 12 · panel 16
+   Credit: polish pass follows "unslop" by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+
+window.harbor,
+window.harbor-dialog {
+  background: #1e1e21;
+  color: #ededed;
+  font-family: "Adwaita Sans", "Inter", sans-serif;
+  font-size: 13px;
+}
+
+.mono, .mono-meta, .letter, .kbd, .count { font-family: "JetBrains Mono", monospace; }
+.mono-meta { font-size: 12px; font-feature-settings: "tnum"; }
+.muted { color: #85858b; }
+.muted-icon { color: #85858b; }
+.file-icon { font-size: 20px; min-width: 20px; margin: -4px 0; }
+
+/* ---------- motion & focus ---------- */
+button, row, .tab, .card, entry {
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+button:active { transform: scale(0.98); }
+button:focus-visible, row:focus-visible, .tab:focus-visible {
+  outline: 2px solid rgba(229, 164, 67, 0.6);
+  outline-offset: -2px;
+}
+
+/* ---------- title bar ---------- */
+.titlebar {
+  background: #18181b;
+  min-height: 44px;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+}
+.brand { font-size: 14px; font-weight: 600; color: #ededed; margin-left: 4px; }
+.titlebar .mark { margin-left: 16px; }
+.mark-bar { background: #ededed; border-radius: 99px; }
+.mark-dot { background: #e5a443; border-radius: 99px; }
+.tabs { padding: 0 4px; }
+.tab {
+  padding: 0 4px 0 12px;
+  margin: 8px 2px;
+  min-height: 28px;
+  border-radius: 8px;
+  color: #85858b;
+}
+.tab:hover { background: rgba(237, 237, 237, 0.05); color: #a1a1a6; }
+.tab.active {
+  background: #2c2c31;
+  color: #ededed;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.tab-close {
+  min-width: 20px; min-height: 20px; padding: 0;
+  border-radius: 4px; background: none; border: none; box-shadow: none;
+  color: #85858b; opacity: 0;
+}
+.tab:hover .tab-close, .tab.active .tab-close { opacity: 1; }
+.tab-close:hover { background: rgba(237, 237, 237, 0.08); color: #ededed; }
+/* Window buttons: small, round, quiet; close turns red only on hover. */
+windowcontrols { margin: 0 10px 0 4px; }
+windowcontrols button {
+  min-width: 24px; min-height: 24px; padding: 0; margin: 0 3px;
+  border-radius: 99px; border: none; box-shadow: none; background: none;
+  color: #a1a1a6;
+}
+windowcontrols button > image {
+  -gtk-icon-size: 12px; min-width: 24px; min-height: 24px; padding: 0; margin: 0;
+  background: none; box-shadow: none; border-radius: 99px;
+}
+windowcontrols button:hover { background: rgba(237, 237, 237, 0.1); color: #ededed; }
+windowcontrols button:active { background: rgba(237, 237, 237, 0.16); }
+windowcontrols button.close:hover { background: #e5484d; color: #ffffff; }
+windowcontrols button:backdrop { color: #6a6a72; }
+
+/* ---------- buttons & inputs ---------- */
+button.ghost {
+  background: none; border: none; box-shadow: none;
+  border-radius: 8px; padding: 4px 8px; min-height: 24px; color: #a1a1a6;
+}
+button.ghost:hover { background: rgba(237, 237, 237, 0.06); color: #ededed; }
+button.ghost:checked { background: #2c2c31; color: #ededed; }
+button.icon { padding: 4px; min-width: 28px; min-height: 28px; }
+button.soft {
+  background: #2c2c31; border: 1px solid rgba(237, 237, 237, 0.08); box-shadow: none;
+  border-radius: 8px; padding: 0 16px; min-height: 32px; color: #ededed;
+}
+button.soft:hover { background: #34343a; }
+button.primary {
+  background: #ededed; color: #1e1e21; border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 8px; padding: 0 16px; min-height: 32px; font-weight: 500;
+}
+button.primary:hover { background: #ffffff; }
+button.primary:disabled { background: #2c2c31; color: #85858b; box-shadow: none; }
+button:disabled { opacity: 0.6; }
+
+entry, .field dropdown > button, .mode-dd > button {
+  background: #242428;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  border-radius: 8px;
+  box-shadow: none;
+  color: #ededed;
+  min-height: 32px;
+  outline: none;
+}
+entry:focus-within { border-color: rgba(229, 164, 67, 0.6); }
+entry placeholder, entry > text > placeholder { color: #85858b; }
+
+/* ---------- sidebar ---------- */
+.sidebar { background: #18181b; }
+.nav-row {
+  margin: 0 8px; padding: 0 10px; min-height: 30px; border-radius: 8px;
+  color: #a1a1a6; background: none; border: none; box-shadow: none;
+}
+.nav-row:hover { background: rgba(237, 237, 237, 0.05); color: #ededed; }
+.nav-row image { color: #85858b; }
+.kbd {
+  font-size: 11px; color: #85858b; padding: 0 4px; border-radius: 4px;
+  border: 1px solid rgba(237, 237, 237, 0.1); background: #242428;
+}
+
+list.sessions { background: transparent; }
+list.sessions > row {
+  background: none; padding: 0; margin: 0 8px 1px 8px; border-radius: 8px; outline: none;
+}
+/* A project heading sits right on top of its sessions; the space goes between projects. */
+list.sessions > row.section { margin-top: 20px; margin-bottom: 0; min-height: 28px; }
+list.sessions > row.section:first-child { margin-top: 8px; }
+.section-title { color: #a1a1a6; font-size: 13px; font-weight: 500; }
+.section-meta { color: #85858b; font-size: 12px; font-family: "JetBrains Mono", monospace; }
+.section .ghost { opacity: 0.5; }
+.section:hover .ghost { opacity: 1; }
+
+.card { padding: 5px 10px; border-radius: 8px; }
+list.sessions > row:hover .card { background: rgba(237, 237, 237, 0.04); }
+list.sessions > row:selected .card {
+  background: #2c2c31;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+list.sessions > row:selected { background: none; }
+.card-title { font-size: 13px; font-weight: 500; color: #ededed; }
+.card-meta { color: #85858b; font-size: 12px; }
+.card-time { color: #85858b; font-size: 11px; font-family: "JetBrains Mono", monospace; font-feature-settings: "tnum"; }
+.card .ghost { opacity: 0; }
+list.sessions > row:hover .card .ghost, list.sessions > row:selected .card .ghost { opacity: 1; }
+
+.tag {
+  font-size: 11px; color: #a1a1a6; padding: 0 6px; min-height: 18px; border-radius: 4px;
+  background: #2c2c31;
+}
+.crumbs .tag { font-size: 12px; min-height: 20px; }
+.tag image { color: #85858b; }
+
+.footer {
+  border-top: 1px solid rgba(237, 237, 237, 0.08);
+  padding: 12px 20px; color: #85858b; font-size: 12px;
+}
+
+/* berth lights */
+.sdot { min-width: 8px; min-height: 8px; border-radius: 99px; background: #48484e; }
+.sdot.working { background: #ededed; animation: berth 2s ease-in-out infinite; }
+.sdot.idle { background: #4cc38a; }
+.sdot.needs { background: #e5a443; }
+.sdot.off { background: #48484e; }
+@keyframes berth { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+/* ---------- center ---------- */
+.center { background: #1e1e21; }
+paned > separator {
+  min-width: 1px; min-height: 1px; background: rgba(237, 237, 237, 0.08);
+  background-image: none; box-shadow: none;
+}
+.crumbs {
+  min-height: 40px; padding: 0 16px;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+  background: #1e1e21;
+}
+.crumb-dim { color: #85858b; }
+.crumb { color: #ededed; font-weight: 500; }
+vte-terminal { padding: 12px 16px; }
+.banner {
+  margin: 12px 16px 0 16px; padding: 8px 8px 8px 16px; border-radius: 16px;
+  background: #242428; border: 1px solid rgba(237, 237, 237, 0.08);
+}
+.empty-title { font-size: 28px; font-weight: 500; color: #ededed; }
+.empty-text { color: #a1a1a6; font-size: 14px; }
+
+.seg {
+  padding: 2px; border-radius: 10px;
+  background: #242428; border: 1px solid rgba(237, 237, 237, 0.08);
+}
+.seg button {
+  background: none; border: none; box-shadow: none; border-radius: 8px;
+  padding: 0 12px; min-height: 28px; color: #85858b;
+}
+.seg button:checked { background: #2c2c31; color: #ededed; }
+.seg-small { border-radius: 8px; }
+.seg-small button { min-height: 22px; padding: 0 8px; font-size: 12px; border-radius: 6px; }
+
+/* ---------- chat ---------- */
+.chat { background: #1e1e21; }
+.chat-msgs { padding: 24px 32px 16px 32px; }
+.user-msg {
+  background: #2c2c31; border-radius: 12px; padding: 8px 12px;
+  border: 1px solid rgba(237, 237, 237, 0.06);
+}
+.user-msg label { font-size: 14px; }
+.assistant .md { font-size: 14px; color: #ededed; }
+.assistant .md-h { font-size: 15px; font-weight: 600; color: #ededed; margin-top: 4px; }
+.code-block {
+  background: #18181b; border: 1px solid rgba(237, 237, 237, 0.08); border-radius: 8px;
+  padding: 8px 12px;
+}
+.code-block label { font-size: 12px; color: #d4d4d8; }
+.tool { border-radius: 8px; }
+.tool-head {
+  background: none; border: none; box-shadow: none; padding: 4px 8px; min-height: 28px;
+  border-radius: 8px;
+}
+.tool-head:hover { background: rgba(237, 237, 237, 0.04); }
+.tool-verb { color: #a1a1a6; font-weight: 500; }
+.tool .muted { font-size: 12px; }
+.detail-box {
+  background: #18181b; border: 1px solid rgba(237, 237, 237, 0.08); border-radius: 8px;
+  padding: 8px 12px; margin: 4px 8px 4px 32px; font-size: 12px; color: #a1a1a6;
+}
+.err-icon { color: #e5484d; }
+.thinking { padding: 4px 8px; }
+.turn-meta { color: #85858b; font-size: 12px; font-family: "JetBrains Mono", monospace; }
+.notice-err {
+  color: #e5484d; font-size: 13px; padding: 8px 12px; border-radius: 8px;
+  background: rgba(229, 72, 77, 0.08);
+}
+.card-ask {
+  background: #242428; border: 1px solid rgba(229, 164, 67, 0.35); border-radius: 12px;
+  padding: 12px 16px;
+}
+.card-ask .detail-box { margin: 0; }
+.card-done { padding: 0 8px; }
+.option {
+  background: #1e1e21; border: 1px solid rgba(237, 237, 237, 0.08); border-radius: 8px;
+  padding: 8px 12px; box-shadow: none;
+}
+.option:checked { border-color: rgba(229, 164, 67, 0.7); background: #2c2c31; }
+.composer {
+  margin: 0 24px 16px 24px; padding: 12px 12px 8px 16px; border-radius: 16px;
+  background: #242428; border: 1px solid rgba(237, 237, 237, 0.1);
+}
+.composer:focus-within { border-color: rgba(237, 237, 237, 0.2); }
+textview.composer-input, textview.composer-input > text {
+  background: transparent; color: #ededed; font-size: 14px;
+}
+.placeholder { color: #85858b; font-size: 14px; }
+.mode-dd > button { min-height: 28px; font-size: 12px; }
+button.round-btn { min-width: 32px; min-height: 32px; padding: 0; border-radius: 8px; }
+button.round-btn:not(.primary) { background: #2c2c31; border: none; box-shadow: none; color: #ededed; }
+
+/* ---------- source control ---------- */
+.gitpanel { background: #18181b; }
+.git-head { padding: 12px 12px 4px 16px; }
+.git-branch { font-weight: 500; color: #ededed; }
+.git-path { color: #85858b; font-size: 12px; padding: 0 16px; }
+.git-msg {
+  margin: 8px 16px 0 16px; padding: 8px 12px; border-radius: 8px;
+  background: #242428; color: #a1a1a6; font-size: 12px;
+}
+.git-commit { padding: 12px 16px 8px 16px; }
+.section-head { padding: 8px 16px 4px 16px; }
+.section-name { color: #a1a1a6; font-size: 12px; font-weight: 600; }
+.count {
+  font-size: 11px; color: #a1a1a6; background: #2c2c31; border-radius: 4px; padding: 0 6px;
+}
+list.files, list.graph-list { background: transparent; }
+list.files > row, list.graph-list > row {
+  margin: 0 8px; padding: 0; border-radius: 6px; background: none;
+}
+list.files > row.section-row { margin-top: 4px; }
+list.files > row:hover, list.graph-list > row:hover { background: rgba(237, 237, 237, 0.04); }
+list.files > row:selected, list.graph-list > row:selected { background: #2c2c31; }
+.file-row { padding: 0 8px; min-height: 26px; }
+.file-name { font-size: 13px; }
+.file-path { color: #85858b; font-size: 12px; }
+.letter { font-weight: 600; font-size: 12px; min-width: 12px; }
+.row-action { opacity: 0; min-width: 22px; min-height: 22px; padding: 0; }
+list.files > row:hover .row-action { opacity: 1; }
+/* VS Code's git decoration colors */
+.st-mod { color: #e2c08d; }
+.st-new { color: #73c991; }
+.st-add { color: #81b88b; }
+.st-del { color: #c74e39; }
+.st-conflict { color: #e4676b; }
+.graph-row { padding-right: 8px; min-height: 28px; }
+.commit-subject { font-size: 13px; color: #d4d4d8; }
+.ref-tag {
+  font-size: 11px; color: #a1a1a6; padding: 0 6px; border-radius: 4px;
+  background: #242428; border: 1px solid rgba(237, 237, 237, 0.1);
+}
+.ref-tag.current { color: #ededed; border-color: rgba(107, 158, 255, 0.5); background: rgba(107, 158, 255, 0.12); }
+.muted-note { color: #85858b; padding: 16px; }
+
+/* ---------- diff page ---------- */
+.diff-page { background: #1e1e21; }
+.diff-header {
+  min-height: 40px; padding: 0 8px 0 16px;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+}
+.diff-file { font-weight: 500; }
+.stat-add { color: #4cc38a; font-size: 12px; }
+.stat-del { color: #e5484d; font-size: 12px; }
+textview.diff-text, textview.diff-text > text {
+  background: #1e1e21; color: #d4d4d8;
+  font-family: "JetBrains Mono", monospace; font-size: 12.5px;
+}
+
+/* ---------- dialogs & menus ---------- */
+window.harbor-dialog { background: #242428; }
+window.harbor-dialog .dialog-head { min-height: 48px; padding: 0 8px 0 20px; }
+.dialog-title { font-weight: 600; font-size: 14px; }
+.field-label { color: #a1a1a6; font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+.hint { color: #85858b; font-size: 12px; }
+.option-row {
+  padding: 12px 16px; border-radius: 12px;
+  background: #1e1e21; border: 1px solid rgba(237, 237, 237, 0.08);
+}
+switch { background: #34343a; border: none; border-radius: 99px; }
+switch:checked { background: #e5a443; }
+switch slider { background: #ededed; border-radius: 99px; min-width: 18px; min-height: 18px; box-shadow: none; border: none; }
+popover > contents {
+  background: #242428; border: 1px solid rgba(237, 237, 237, 0.1); border-radius: 12px;
+  padding: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+popover .menu-item, popover modelbutton, popover listview > row {
+  border-radius: 8px; padding: 0 12px; min-height: 32px; color: #ededed;
+  background: none; border: none; box-shadow: none;
+}
+popover .menu-item:hover, popover modelbutton:hover, popover listview > row:hover { background: #2c2c31; }
+popover .menu-item.danger { color: #e5484d; }
+window.dialog.message, window.dialog.message .dialog-vbox { background: #242428; color: #ededed; }
+window.dialog.message button { border-radius: 8px; }
+tooltip, tooltip.background {
+  background: #2c2c31; color: #ededed; border-radius: 8px; border: 1px solid rgba(237, 237, 237, 0.1);
+}
+scrollbar slider { min-width: 6px; min-height: 6px; background: rgba(237, 237, 237, 0.16); }
+
+/* ---------- master chat, terminals panel, background work ---------- */
+.master-row.active, .master-row:checked { background: #2c2c31; color: #ededed; }
+.from-tag { font-size: 11px; color: #e5a443; }
+.dock { background: #1e1e21; border-top: 1px solid rgba(237, 237, 237, 0.08); }
+.dock-head { padding: 4px 8px; min-height: 32px; border-bottom: 1px solid rgba(237, 237, 237, 0.06); }
+.dock-tab { padding: 0 2px 0 10px; min-height: 26px; border-radius: 6px; color: #85858b; }
+.dock-tab:hover { background: rgba(237, 237, 237, 0.05); color: #a1a1a6; }
+.dock-tab.active { background: #2c2c31; color: #ededed; }
+.dock-tab .tab-close, .dock-tab .ghost { opacity: 0; min-width: 22px; min-height: 22px; padding: 0; }
+.dock-tab:hover .tab-close, .dock-tab:hover .ghost, .dock-tab.active .tab-close, .dock-tab.active .ghost { opacity: 1; }
+.bg-tasks {
+  margin: 0 24px 8px 24px; padding: 8px 12px; border-radius: 12px;
+  background: #242428; border: 1px solid rgba(237, 237, 237, 0.08);
+}
+.bg-task { min-height: 24px; }
+.sub-activity { margin: 0 8px 4px 32px; }
+.sub-activity label { font-size: 12px; }
+button.danger-hover:hover { color: #e5484d; background: rgba(229, 72, 77, 0.1); }
+
+/* ---------- right panel switch + files tree ---------- */
+.panel-switch { margin: 8px 12px 4px 12px; }
+.panel-switch button { min-height: 26px; font-size: 12px; }
+list.tree > row { margin: 0 4px; }
+.tree-row { min-height: 24px; padding-right: 8px; }
+.tree-row .file-name { font-size: 13px; }
+.ignored { opacity: 0.45; }
+
+/* ---------- Code | General switch ---------- */
+.space-switch { margin: 12px 8px 4px 8px; }
+.space-switch button { min-height: 28px; font-weight: 500; }
+
+.switch-note { color: #e5a443; font-size: 12px; }
+
+/* ---------- limits in the input bar ---------- */
+/* Left on the limit: green ≥50%, yellow ≥25%, orange ≥10%, red below. */
+.limit-name { color: #a1a1a6; font-size: 12px; font-weight: 500; }
+.limit-pct { font-size: 12px; font-weight: 600; font-family: "JetBrains Mono", monospace; font-feature-settings: "tnum"; min-width: 34px; }
+levelbar.limit-bar trough { min-height: 6px; border-radius: 99px; background: #34343a; border: none; box-shadow: none; padding: 0; }
+levelbar.limit-bar block { min-height: 6px; border-radius: 99px; border: none; }
+levelbar.limit-bar block.empty { background: none; }
+.limit.good levelbar.limit-bar block.filled { background: #4cc38a; }
+.limit.good .limit-pct { color: #4cc38a; }
+.limit.mid levelbar.limit-bar block.filled { background: #e8c547; }
+.limit.mid .limit-pct { color: #e8c547; }
+.limit.low levelbar.limit-bar block.filled { background: #ee8b3f; }
+.limit.low .limit-pct { color: #ee8b3f; }
+.limit.crit levelbar.limit-bar block.filled { background: #e5484d; }
+.limit.crit .limit-pct { color: #e5484d; }
+
+/* ---------- highlighted code (file viewer) ---------- */
+textview.code-view, textview.code-view > text {
+  font-family: "JetBrains Mono", monospace; font-size: 12.5px;
+}
+textview.code-view border, textview.code-view border.left, textview.code-view gutter {
+  background: #1e1e21; border: none; box-shadow: none;
+}
+textview.code-view gutter { padding-right: 8px; }

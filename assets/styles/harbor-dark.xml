@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Harbor's code colours: VS Code Dark+ hues on Harbor's graphite background. -->
+<style-scheme id="harbor-dark" name="Harbor Dark" version="1.0" kind="dark">
+  <author>Harbor</author>
+  <description>VS Code Dark+ colours for Harbor</description>
+
+  <color name="bg" value="#1e1e21"/>
+  <color name="fg" value="#d4d4d8"/>
+  <color name="comment" value="#6a9955"/>
+  <color name="string" value="#ce9178"/>
+  <color name="number" value="#b5cea8"/>
+  <color name="keyword" value="#c586c0"/>
+  <color name="storage" value="#569cd6"/>
+  <color name="type" value="#4ec9b0"/>
+  <color name="function" value="#dcdcaa"/>
+  <color name="variable" value="#9cdcfe"/>
+  <color name="constant" value="#4fc1ff"/>
+  <color name="escape" value="#d7ba7d"/>
+  <color name="muted" value="#5f5f67"/>
+
+  <style name="text" foreground="fg" background="bg"/>
+  <style name="line-numbers" foreground="muted" background="bg"/>
+  <style name="current-line-number" foreground="muted" background="bg"/>
+  <style name="selection" background="#3d3d45"/>
+  <style name="selection-unfocused" background="#33333a"/>
+  <style name="bracket-match" background="#3d3d45" bold="true"/>
+  <style name="search-match" background="#5a4a1e"/>
+
+  <style name="def:comment" foreground="comment"/>
+  <style name="def:shebang" foreground="comment"/>
+  <style name="def:doc-comment-element" foreground="comment" bold="true"/>
+  <style name="def:string" foreground="string"/>
+  <style name="def:character" foreground="string"/>
+  <style name="def:special-char" foreground="escape"/>
+  <style name="def:number" foreground="number"/>
+  <style name="def:floating-point" foreground="number"/>
+  <style name="def:decimal" foreground="number"/>
+  <style name="def:base-n-integer" foreground="number"/>
+  <style name="def:boolean" foreground="storage"/>
+  <style name="def:constant" foreground="constant"/>
+  <style name="def:special-constant" foreground="storage"/>
+  <style name="def:keyword" foreground="keyword"/>
+  <style name="def:statement" foreground="keyword"/>
+  <style name="def:type" foreground="type"/>
+  <style name="def:builtin" foreground="type"/>
+  <style name="def:function" foreground="function"/>
+  <style name="def:identifier" foreground="variable"/>
+  <style name="def:preprocessor" foreground="keyword"/>
+  <style name="def:operator" foreground="fg"/>
+  <style name="def:heading" foreground="storage" bold="true"/>
+  <style name="def:emphasis" italic="true"/>
+  <style name="def:strong-emphasis" bold="true"/>
+  <style name="def:link-text" foreground="constant"/>
+  <style name="def:link-destination" foreground="string" underline="single"/>
+  <style name="def:net-address" foreground="constant" underline="single"/>
+  <style name="def:note" foreground="#e5a443" bold="true"/>
+  <style name="def:error" foreground="#e5484d"/>
+  <style name="def:warning" foreground="#ee8b3f"/>
+  <style name="def:deletion" foreground="#e5484d"/>
+  <style name="def:insertion" foreground="#4cc38a"/>
+  <style name="diff:location" foreground="muted"/>
+</style-scheme>
