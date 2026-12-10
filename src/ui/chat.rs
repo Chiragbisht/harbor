@@ -185,7 +185,7 @@ fn inline(line: &str) -> String {
     while i < chars.len() {
         let c = chars[i];
         if c == '`' {
-            out.push_str(if code { "</span>" } else { "<span font_family=\"JetBrains Mono\" background=\"#232325\" size=\"92%\">" });
+            out.push_str(if code { "</span>" } else { "<span font_family=\"JetBrains Mono, monospace\" background=\"#232325\" size=\"92%\">" });
             code = !code;
             i += 1;
             continue;
@@ -274,7 +274,7 @@ pub(super) fn render_markdown(holder: &gtk::Box, text: &str) {
             holder.append(&text_label(&inline(h), &["md-h"]));
         } else if t.starts_with('|') {
             // Tables stay monospaced so columns line up.
-            para.push(format!("<span font_family=\"JetBrains Mono\" size=\"92%\">{}</span>", escape(line)));
+            para.push(format!("<span font_family=\"JetBrains Mono, monospace\" size=\"92%\">{}</span>", escape(line)));
         } else if let Some(item) = t.strip_prefix("- ").or(t.strip_prefix("* ")) {
             let indent = "    ".repeat((line.len() - t.len()) / 2);
             para.push(format!("{indent}•  {}", inline(item)));

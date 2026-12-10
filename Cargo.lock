@@ -383,7 +383,6 @@ dependencies = [
  "gtk4",
  "libc",
  "miniz_oxide",
- "pango",
  "serde",
  "serde_json",
  "sourceview5",

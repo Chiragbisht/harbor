@@ -364,3 +364,43 @@ impl FileIcons {
         }
     }
 }
+
+/// Make a font file usable by name in this app only.
+///
+/// Pango 1.56+ has `pango_font_map_add_font_file`; older systems (Ubuntu 24.04 ships 1.52)
+/// don't, so it is looked up at run time, with fontconfig's own call as the fallback.
+pub fn add_font_file(fm: &gtk::pango::FontMap, path: &Path) {
+    use gtk::glib::translate::ToGlibPtr;
+    use gtk::prelude::*;
+    use std::ffi::{CString, c_char, c_int, c_void};
+    use std::os::unix::ffi::OsStrExt;
+    let Ok(file) = CString::new(path.as_os_str().as_bytes()) else { return };
+    let fm_ptr: *mut gtk::pango::ffi::PangoFontMap = fm.to_glib_none().0;
+    // SAFETY: the symbols are looked up by their documented C names and called with
+    // their documented signatures; a missing symbol is skipped.
+    unsafe {
+        let pango_add = libc::dlsym(libc::RTLD_DEFAULT, c"pango_font_map_add_font_file".as_ptr());
+        if !pango_add.is_null() {
+            let f: extern "C" fn(*mut c_void, *const c_char, *mut *mut c_void) -> c_int =
+                std::mem::transmute(pango_add);
+            f(fm_ptr.cast(), file.as_ptr(), std::ptr::null_mut());
+            return;
+        }
+        let fc_add = libc::dlsym(libc::RTLD_DEFAULT, c"FcConfigAppFontAddFile".as_ptr());
+        if fc_add.is_null() {
+            return;
+        }
+        let f: extern "C" fn(*mut c_void, *const c_char) -> c_int = std::mem::transmute(fc_add);
+        if f(std::ptr::null_mut(), file.as_ptr()) == 0 {
+            return;
+        }
+        // Tell Pango's fontconfig font map to pick the new font up.
+        if fm.type_().name().contains("Fc") {
+            let changed = libc::dlsym(libc::RTLD_DEFAULT, c"pango_fc_font_map_config_changed".as_ptr());
+            if !changed.is_null() {
+                let f: extern "C" fn(*mut c_void) = std::mem::transmute(changed);
+                f(fm_ptr.cast());
+            }
+        }
+    }
+}

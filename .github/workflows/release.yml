@@ -1,0 +1,56 @@
+# Builds Harbor when a version tag (v0.1.0, v0.2.0, ...) is pushed and attaches the
+# binaries to a GitHub release, where get.sh downloads them from.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK 4, VTE and GtkSourceView
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libvte-2.91-gtk4-dev libgtksourceview-5-dev
+      - name: Build
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable build --release --locked
+      - name: Package
+        run: |
+          d=harbor-${{ matrix.arch }}-linux
+          mkdir -p "$d"
+          cp target/release/harbor "$d/"
+          cp assets/local.chirag.Harbor.svg LICENSE README.md "$d/"
+          tar czf "$d.tar.gz" "$d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: harbor-${{ matrix.arch }}
+          path: harbor-${{ matrix.arch }}-linux.tar.gz
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" harbor-*-linux.tar.gz \
+            --repo "${{ github.repository }}" --title "Harbor ${{ github.ref_name }}" --generate-notes

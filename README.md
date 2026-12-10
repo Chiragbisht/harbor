@@ -9,6 +9,12 @@
   A small, fast Linux desktop app. Native Rust + GTK4, about 1 MB.
 </p>
 
+**What it is:** a desktop app for [Claude Code](https://docs.anthropic.com/en/docs/claude-code). Harbor is the window you run your Claude Code sessions in, with their repos, git, terminals and accounts around them.
+
+- **Not an agent.** There's no AI inside Harbor. Every session is Claude Code itself, running on your machine with your own login.
+- **Not an orchestration framework.** There are no pipelines or agent configs to write. The master chat is just another Claude Code session that's allowed to start and message the others.
+- **Not a replacement for Claude Code.** Think of it as a terminal app made for Claude Code: it runs `claude` for you and gives each session a proper home.
+
 <p align="center">
   <img src="docs/main.png" alt="Harbor: sessions on the left, a chat in the middle, source control on the right">
 </p>
@@ -32,20 +38,43 @@ Two more things live in the sidebar:
 
 ## Install
 
-You need Linux with GTK 4.12+, VTE 0.76+ (GTK4) and GtkSourceView 5, plus [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and Rust.
+One line, on Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Chiragbisht/harbor/main/get.sh | sh
+```
+
+This installs the app for your user: it shows up in your app menu with its icon, and `harbor` runs it from a terminal. If GTK 4, VTE or GtkSourceView are missing, it installs them with your package manager (asking for your password once). Run the same line again to update.
+
+You also need [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed and signed in.
+
+**Works on:** Fedora 40+, Ubuntu 24.04+, Debian 13+, Linux Mint 22+, Pop!_OS 24.04+, Arch, Manjaro, openSUSE Tumbleweed. Any desktop (GNOME, KDE, others), Wayland or X11. Older releases such as Ubuntu 22.04 or Debian 12 have too old a GTK. Mac and Windows aren't supported.
+
+To remove it (your sessions and settings are kept):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Chiragbisht/harbor/main/get.sh | sh -s -- --uninstall
+```
+
+<details>
+<summary>Build from source instead</summary>
+
+You need Rust and the development packages:
 
 ```sh
 # Fedora
 sudo dnf install gtk4-devel vte291-gtk4-devel gtksourceview5-devel
 # Debian / Ubuntu
 sudo apt install libgtk-4-dev libvte-2.91-gtk4-dev libgtksourceview-5-dev
+# Arch
+sudo pacman -S gtk4 vte4 gtksourceview5
 
 git clone https://github.com/Chiragbisht/harbor.git
 cd harbor
 ./install.sh
 ```
 
-This puts `harbor` in `~/.local/bin` and adds it to your app menu. Nothing needs root.
+</details>
 
 ## Several Claude accounts
 
@@ -72,6 +101,14 @@ harbor ctl read <session> [n]
 harbor ctl send <session> <message>
 harbor ctl new <project> <name> [--worktree] [--account A] [--model M] -- <task>
 harbor ctl spawn <name> [--account A] [--model M] -- <task>
+```
+
+### Releases
+
+Pushing a version tag builds Harbor on GitHub (x86_64 and ARM) and publishes the release that `get.sh` installs:
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
 ```
 
 ### Testing

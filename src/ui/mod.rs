@@ -502,7 +502,7 @@ pub fn build(gapp: &gtk::Application) {
             let Some(a) = w.upgrade() else { return };
             if let Some(fm) = a.window.pango_context().font_map() {
                 for f in &icons.font_files {
-                    let _ = gtk::pango::prelude::FontMapExt::add_font_file(&fm, f);
+                    crate::icons::add_font_file(&fm, f);
                 }
             }
             *a.icons.borrow_mut() = Rc::new(icons);
@@ -2702,7 +2702,7 @@ fn setup_terminal(term: &vte4::Terminal, scale: f64) {
     term.set_mouse_autohide(true);
     term.set_audible_bell(false);
     term.set_cursor_blink_mode(vte4::CursorBlinkMode::Off);
-    term.set_font(Some(&pango::FontDescription::from_string("JetBrains Mono 10.5")));
+    term.set_font(Some(&pango::FontDescription::from_string("JetBrains Mono, monospace 10.5")));
     term.set_font_scale(scale);
     term.set_cell_height_scale(1.08);
 
