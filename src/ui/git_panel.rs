@@ -71,7 +71,7 @@ impl GitPanel {
         let pull_btn = gtk::Button::with_label("Pull");
         pull_btn.add_css_class("ghost");
         pull_btn.set_valign(gtk::Align::Center);
-        pull_btn.set_tooltip_text(Some("Get new commits from the remote (fast-forward only)"));
+        pull_btn.set_tooltip_text(Some("Get new commits from the remote and put yours on top (git pull --rebase)"));
         let push_btn = gtk::Button::with_label("Push");
         push_btn.add_css_class("ghost");
         push_btn.set_valign(gtk::Align::Center);
@@ -486,7 +486,13 @@ impl GitPanel {
                 hb.append(&fl);
                 hb.append(&action);
                 hb.append(&letter_l);
-                hb.set_tooltip_text(Some(&format!("{} · {what}", f.path)));
+                let stat = if is_staged { f.staged_stat } else { f.work_stat };
+                let lines = match stat {
+                    Some((a, r)) => format!("\n+{a}  −{r} lines"),
+                    None if f.path.ends_with('/') => String::new(),
+                    None => "\nbinary or not readable".into(),
+                };
+                hb.set_tooltip_text(Some(&format!("{} · {what}{lines}", f.path)));
                 row.set_child(Some(&hb));
                 self.files.append(&row);
                 self.rows.borrow_mut().push(Some(((*f).clone(), is_staged)));
@@ -565,10 +571,35 @@ impl GitPanel {
                 tag.set_tooltip_text(Some(r));
                 hb.append(&tag);
             }
-            hb.set_tooltip_text(Some(&format!("{}\n{} · {} · {}", c.subject, c.hash, c.author, c.date)));
+            let stat_line = match c.stat {
+                Some((f, a, r)) => {
+                    let st = label("", &["commit-stat"]);
+                    st.set_markup(&format!(
+                        "<span foreground=\"#4cc38a\">+{}</span> <span foreground=\"#ee6b6e\">−{}</span>",
+                        short_num(a),
+                        short_num(r)
+                    ));
+                    st.set_valign(gtk::Align::Center);
+                    hb.append(&st);
+                    format!("\n+{a} −{r} in {f} file{}", if f == 1 { "" } else { "s" })
+                }
+                None => String::new(),
+            };
+            hb.set_tooltip_text(Some(&format!("{}\n{} · {} · {}{stat_line}", c.subject, c.hash, c.author, c.date)));
             row.set_child(Some(&hb));
             self.graph.append(&row);
         }
+    }
+}
+
+/// 1234 -> "1.2k", so big commits don't push the row around.
+fn short_num(n: u32) -> String {
+    if n >= 10_000 {
+        format!("{}k", n / 1000)
+    } else if n >= 1000 {
+        format!("{:.1}k", n as f64 / 1000.0)
+    } else {
+        n.to_string()
     }
 }
 

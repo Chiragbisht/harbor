@@ -304,6 +304,7 @@ list.files > row:hover .row-action { opacity: 1; }
 .st-conflict { color: #e4676b; }
 .graph-row { padding-right: 8px; min-height: 28px; }
 .commit-subject { font-size: 13px; color: #d4d4d8; }
+.commit-stat { font-family: "JetBrains Mono", monospace; font-size: 11px; margin-left: 2px; }
 .ref-tag {
   font-size: 11px; color: #a1a1a6; padding: 0 6px; border-radius: 4px;
   background: #242428; border: 1px solid rgba(237, 237, 237, 0.1);
