@@ -1,6 +1,6 @@
 [package]
 name = "harbor"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2024"
 description = "Run several Claude Code sessions side by side, with git at hand"
 license = "MIT"

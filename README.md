@@ -36,6 +36,21 @@ Two more things live in the sidebar:
 | --- | --- | --- |
 | <img src="docs/diff.png" alt="Diff of a changed file"> | <img src="docs/files.png" alt="File tree and code viewer"> | <img src="docs/accounts.png" alt="Accounts screen"> |
 
+## How it compares
+
+<p align="center">
+  <img src="docs/compare.svg" alt="Memory, download size and framework of Harbor, a plain terminal, MonoCode, Orca, October, Nimbalyst, VS Code and Cursor">
+</p>
+
+Harbor and a plain terminal are measured on a running Fedora desktop. The other memory figures are typical for each app with a few terminals open, not measured here. Download sizes come from each project's own Linux download.
+
+**Which one to pick:**
+
+- **A plain terminal**, if you let Claude write the code and don't read the changes yourself. Open a few tabs and run `claude` in each. There's nothing to install and it's the lightest option.
+- **Harbor**, if you run several sessions and want to see what each one changed, read the diffs and commit, without opening an editor.
+- **VS Code or Cursor**, if you write and edit a lot of the code yourself.
+- **Orca, October or Nimbalyst**, if you want more on top: agents that message each other, line-by-line review comments, phone apps.
+
 ## Install
 
 One line, on Linux:
@@ -44,7 +59,9 @@ One line, on Linux:
 curl -fsSL https://raw.githubusercontent.com/Chiragbisht/harbor/main/get.sh | sh
 ```
 
-This installs the app for your user: it shows up in your app menu with its icon, and `harbor` runs it from a terminal. If GTK 4, VTE or GtkSourceView are missing, it installs them with your package manager (asking for your password once). Run the same line again to update.
+This installs the app for your user: it shows up in your app menu with its icon, and `harbor` runs it from a terminal. If GTK 4, VTE or GtkSourceView are missing, it installs them with your package manager (asking for your password once).
+
+**Updates:** when a new version is out, an **Update** button appears at the bottom of the sidebar. Click it, then **Restart**. (Running the install line again does the same.)
 
 You also need [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed and signed in.
 
@@ -86,6 +103,7 @@ Harbor is a local wrapper. It runs the `claude` and `git` you already have, as y
 
 - Signing in is Claude Code's own browser flow. Harbor never sees a password.
 - Git uses whatever already works on your machine (SSH keys, `gh`, a credential helper).
+- Once a day Harbor asks GitHub whether a newer release is out (an ordinary request to GitHub's public API, nothing about you or your work). Set `HARBOR_NO_UPDATE_CHECK=1` to turn it off. Copies built from source don't check.
 - The limit meters come from Claude Code's own reports. If there's nothing yet, Harbor may ask Anthropic's usage endpoint once with the account's existing login.
 
 <details>
@@ -108,7 +126,7 @@ harbor ctl spawn <name> [--account A] [--model M] -- <task>
 Pushing a version tag builds Harbor on GitHub (x86_64 and ARM) and publishes the release that `get.sh` installs:
 
 ```sh
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.1.2 && git push origin v0.1.2
 ```
 
 ### Testing

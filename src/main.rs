@@ -3,6 +3,7 @@
 mod git;
 mod icons;
 mod model;
+mod update;
 mod usage;
 mod ui;
 

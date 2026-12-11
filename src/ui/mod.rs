@@ -82,6 +82,13 @@ pub struct App {
     branches: RefCell<HashMap<String, String>>,
     rebuilding: Cell<bool>,
     quitting: Cell<bool>,
+    /// Sidebar button shown when a newer release is out.
+    update_btn: gtk::Button,
+    /// 0 none, 1 available, 2 installing, 3 installed (restart), 4 failed.
+    update_state: Cell<u8>,
+    update_ver: RefCell<String>,
+    /// Start Harbor again after this window closes (to switch to an update).
+    relaunch: Cell<bool>,
     git: GitPanel,
     git_toggle: gtk::ToggleButton,
     icons: RefCell<Rc<FileIcons>>,
@@ -400,8 +407,12 @@ pub fn build(gapp: &gtk::Application) {
     ab.append(&gtk::Label::new(Some("Accounts")));
     accounts_btn.set_child(Some(&ab));
     accounts_btn.set_tooltip_text(Some("Claude accounts: add, sign in, remove"));
+    let update_btn = gtk::Button::with_label("Update");
+    update_btn.add_css_class("update-pill");
+    update_btn.set_visible(false);
     let foot = hbox(8, &["footer"]);
     foot.append(&footer);
+    foot.append(&update_btn);
     foot.append(&accounts_btn);
     side.append(&foot);
 
@@ -470,6 +481,10 @@ pub fn build(gapp: &gtk::Application) {
         branches: RefCell::new(HashMap::new()),
         rebuilding: Cell::new(false),
         quitting: Cell::new(false),
+        update_btn: update_btn.clone(),
+        update_state: Cell::new(0),
+        update_ver: RefCell::new(String::new()),
+        relaunch: Cell::new(false),
         git,
         git_toggle: git_toggle.clone(),
         icons: RefCell::new(Rc::new(FileIcons::default())),
@@ -490,11 +505,14 @@ pub fn build(gapp: &gtk::Application) {
         let a = app.clone();
         accounts_btn.connect_clicked(move |_| a.accounts_dialog());
         let a = app.clone();
+        update_btn.connect_clicked(move |_| a.on_update_clicked());
+        let a = app.clone();
         space_btns[1].connect_toggled(move |t| {
             a.set_space(if t.is_active() { model::Space::General } else { model::Space::Code });
         });
     }
     app.start_ctl_server();
+    app.start_update_checks();
     {
         // VS Code's file icons load off the UI thread, then the list redraws with them.
         let w = Rc::downgrade(&app);
@@ -2592,6 +2610,9 @@ impl App {
         }
         self.save();
         if self.quitting.get() {
+            if self.relaunch.get() {
+                crate::update::relaunch_after_exit();
+            }
             return glib::Propagation::Proceed;
         }
         let running = self
@@ -2601,6 +2622,9 @@ impl App {
             .filter(|l| l.run.get() != Run::Exited)
             .count();
         if running == 0 {
+            if self.relaunch.get() {
+                crate::update::relaunch_after_exit();
+            }
             return glib::Propagation::Proceed;
         }
         let d = gtk::AlertDialog::builder()
@@ -2630,6 +2654,83 @@ impl App {
             }
         });
         glib::Propagation::Stop
+    }
+
+    // ---------- updates ----------
+
+    /// Look for a newer release now (if a day has passed) and then every hour after that.
+    fn start_update_checks(self: &Rc<Self>) {
+        if !crate::update::enabled() {
+            return;
+        }
+        let w = self.weak();
+        glib::timeout_add_seconds_local(8, move || {
+            if let Some(a) = w.upgrade() {
+                a.check_for_update();
+            }
+            glib::ControlFlow::Break
+        });
+        let w = self.weak();
+        glib::timeout_add_seconds_local(3600, move || {
+            let Some(a) = w.upgrade() else { return glib::ControlFlow::Break };
+            a.check_for_update();
+            glib::ControlFlow::Continue
+        });
+    }
+
+    fn check_for_update(self: &Rc<Self>) {
+        if self.update_state.get() != 0 || !crate::update::due() {
+            return;
+        }
+        let w = self.weak();
+        spawn_git(crate::update::check, move |found| {
+            let Some(a) = w.upgrade() else { return };
+            if let Some(v) = found {
+                *a.update_ver.borrow_mut() = v;
+                a.set_update_state(1);
+            }
+        });
+    }
+
+    fn set_update_state(&self, state: u8) {
+        self.update_state.set(state);
+        let v = self.update_ver.borrow().clone();
+        let b = &self.update_btn;
+        b.set_visible(state != 0);
+        b.set_sensitive(state != 2);
+        let (text, tip) = match state {
+            1 => ("Update".to_string(), format!("Harbor {v} is out. Click to install it; takes a few seconds")),
+            2 => ("Updating…".to_string(), format!("Installing Harbor {v}")),
+            3 => ("Restart".to_string(), format!("Harbor {v} is installed. Restart to use it; chats pick up where they left off")),
+            4 => ("Update failed".to_string(), "Click to try again".to_string()),
+            _ => (String::new(), String::new()),
+        };
+        b.set_label(&text);
+        b.set_tooltip_text(Some(&tip));
+    }
+
+    fn on_update_clicked(self: &Rc<Self>) {
+        match self.update_state.get() {
+            1 | 4 => {
+                self.set_update_state(2);
+                let w = self.weak();
+                spawn_git(crate::update::install, move |res| {
+                    let Some(a) = w.upgrade() else { return };
+                    match res {
+                        Ok(()) => a.set_update_state(3),
+                        Err(e) => {
+                            a.set_update_state(4);
+                            a.update_btn.set_tooltip_text(Some(&format!("{e}\nClick to try again")));
+                        }
+                    }
+                });
+            }
+            3 => {
+                self.relaunch.set(true);
+                self.window.close();
+            }
+            _ => {}
+        }
     }
 
     // ---------- git panel ----------

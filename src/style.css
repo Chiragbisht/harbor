@@ -419,3 +419,8 @@ textview.code-view gutter { padding-right: 8px; }
   min-width: 32px; min-height: 32px; border-radius: 99px;
   background: #2c2c31; color: #ededed; font-weight: 600; font-size: 14px;
 }
+
+/* update available */
+button.update-pill { font-size: 12px; min-height: 26px; padding: 0 12px; border-radius: 999px; background: #e5a443; color: #1a1a1c; font-weight: 600; }
+button.update-pill:hover { background: #f0b65c; }
+button.update-pill:disabled { background: #3a3326; color: #e5a443; }
