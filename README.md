@@ -15,6 +15,19 @@
 - **Not an orchestration framework.** There are no pipelines or agent configs to write. The master chat is just another Claude Code session that's allowed to start and message the others.
 - **Not a replacement for Claude Code.** Think of it as a terminal app made for Claude Code: it runs `claude` for you and gives each session a proper home.
 
+## How it compares
+
+<p align="center">
+  <img src="docs/compare.svg" alt="Memory, download size and framework of Harbor, a plain terminal, MonoCode, Orca, October, Nimbalyst, VS Code and Cursor">
+</p>
+
+**Which one to pick:**
+
+- **A plain terminal**, if you let Claude write the code and don't read the changes yourself. Open a few tabs and run `claude` in each. There's nothing to install and it's the lightest option.
+- **Harbor**, if you run several sessions and want to see what each one changed, read the diffs and commit, without opening an editor.
+- **VS Code or Cursor**, if you write and edit a lot of the code yourself.
+- **Orca, October or Nimbalyst**, if you want more on top: agents that message each other, line-by-line review comments, phone apps.
+
 <p align="center">
   <img src="docs/main.png" alt="Harbor: sessions on the left, a chat in the middle, source control on the right">
 </p>
@@ -35,21 +48,6 @@ Two more things live in the sidebar:
 | Diffs | Code | Accounts |
 | --- | --- | --- |
 | <img src="docs/diff.png" alt="Diff of a changed file"> | <img src="docs/files.png" alt="File tree and code viewer"> | <img src="docs/accounts.png" alt="Accounts screen"> |
-
-## How it compares
-
-<p align="center">
-  <img src="docs/compare.svg" alt="Memory, download size and framework of Harbor, a plain terminal, MonoCode, Orca, October, Nimbalyst, VS Code and Cursor">
-</p>
-
-Harbor and a plain terminal are measured on a running Fedora desktop. The other memory figures are typical for each app with a few terminals open, not measured here. Download sizes come from each project's own Linux download.
-
-**Which one to pick:**
-
-- **A plain terminal**, if you let Claude write the code and don't read the changes yourself. Open a few tabs and run `claude` in each. There's nothing to install and it's the lightest option.
-- **Harbor**, if you run several sessions and want to see what each one changed, read the diffs and commit, without opening an editor.
-- **VS Code or Cursor**, if you write and edit a lot of the code yourself.
-- **Orca, October or Nimbalyst**, if you want more on top: agents that message each other, line-by-line review comments, phone apps.
 
 ## Install
 

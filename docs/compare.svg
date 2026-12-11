@@ -1,89 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#30363d"/><rect width="2.2" height="5" fill="#6e7681"/></pattern></defs>
-<rect width="960" height="330" rx="10" fill="#0d1117"/>
-<text x="28" y="38" fill="#e6edf3" font-size="13" font-weight="600">Memory with sessions open</text>
-<text x="28" y="56" fill="#8b949e" font-size="10.5">The app itself, without the claude processes,</text>
-<text x="28" y="70" fill="#8b949e" font-size="10.5">which are the same in every app. Lower is better.</text>
-<text x="28" y="102" fill="#8b949e" font-size="10.5">Terminal (Konsole)</text>
-<rect x="140" y="92" width="9.0" height="13" rx="1.5" fill="#6e7681"/>
-<text x="156.0" y="102" fill="#8b949e" font-size="10.5">76 MB</text>
-<text x="28" y="126" fill="#e6edf3" font-size="10.5" font-weight="600">Harbor</text>
-<rect x="140" y="116" width="10.4" height="13" rx="1.5" fill="#e5a443"/>
-<text x="157.4" y="126" fill="#e6edf3" font-size="10.5" font-weight="600">88 MB</text>
-<text x="28" y="150" fill="#8b949e" font-size="10.5">MonoCode</text>
-<rect x="140" y="140" width="35.4" height="13" rx="1.5" fill="url(#hatch)"/>
-<text x="182.4" y="150" fill="#8b949e" font-size="10.5">~300 MB</text>
-<text x="28" y="174" fill="#8b949e" font-size="10.5">Orca</text>
-<rect x="140" y="164" width="70.8" height="13" rx="1.5" fill="url(#hatch)"/>
-<text x="217.8" y="174" fill="#8b949e" font-size="10.5">~600 MB</text>
-<text x="28" y="198" fill="#8b949e" font-size="10.5">October</text>
-<rect x="140" y="188" width="70.8" height="13" rx="1.5" fill="url(#hatch)"/>
-<text x="217.8" y="198" fill="#8b949e" font-size="10.5">~600 MB</text>
-<text x="28" y="222" fill="#8b949e" font-size="10.5">Nimbalyst</text>
-<rect x="140" y="212" width="82.6" height="13" rx="1.5" fill="url(#hatch)"/>
-<text x="229.6" y="222" fill="#8b949e" font-size="10.5">~700 MB</text>
-<text x="28" y="246" fill="#8b949e" font-size="10.5">VS Code</text>
-<rect x="140" y="236" width="82.6" height="13" rx="1.5" fill="url(#hatch)"/>
-<text x="229.6" y="246" fill="#8b949e" font-size="10.5">~700 MB</text>
-<text x="28" y="270" fill="#8b949e" font-size="10.5">Cursor</text>
-<rect x="140" y="260" width="118.0" height="13" rx="1.5" fill="url(#hatch)"/>
-<text x="265.0" y="270" fill="#8b949e" font-size="10.5">~1,000 MB</text>
-<text x="340" y="38" fill="#e6edf3" font-size="13" font-weight="600">Download size</text>
-<text x="340" y="56" fill="#8b949e" font-size="10.5">The Linux x86_64 download from each project.</text>
-<text x="340" y="70" fill="#8b949e" font-size="10.5">Lower is better.</text>
-<text x="340" y="102" fill="#8b949e" font-size="10.5">Terminal (Konsole)</text>
-<text x="452" y="102" fill="#8b949e" font-size="10.5">already installed</text>
-<text x="340" y="126" fill="#e6edf3" font-size="10.5" font-weight="600">Harbor</text>
-<rect x="452" y="116" width="3.0" height="13" rx="1.5" fill="#e5a443"/>
-<text x="462.0" y="126" fill="#e6edf3" font-size="10.5" font-weight="600">0.7 MB</text>
-<text x="340" y="150" fill="#8b949e" font-size="10.5">MonoCode</text>
-<rect x="452" y="140" width="3.4" height="13" rx="1.5" fill="#6e7681"/>
-<text x="462.4" y="150" fill="#8b949e" font-size="10.5">19 MB</text>
-<text x="340" y="174" fill="#8b949e" font-size="10.5">Cursor</text>
-<rect x="452" y="164" width="48.1" height="13" rx="1.5" fill="#6e7681"/>
-<text x="507.1" y="174" fill="#8b949e" font-size="10.5">264 MB</text>
-<text x="340" y="198" fill="#8b949e" font-size="10.5">Orca</text>
-<rect x="452" y="188" width="51.9" height="13" rx="1.5" fill="#6e7681"/>
-<text x="510.9" y="198" fill="#8b949e" font-size="10.5">285 MB</text>
-<text x="340" y="222" fill="#8b949e" font-size="10.5">October</text>
-<rect x="452" y="212" width="57.5" height="13" rx="1.5" fill="#6e7681"/>
-<text x="516.5" y="222" fill="#8b949e" font-size="10.5">316 MB</text>
-<text x="340" y="246" fill="#8b949e" font-size="10.5">VS Code</text>
-<rect x="452" y="236" width="66.0" height="13" rx="1.5" fill="#6e7681"/>
-<text x="525.0" y="246" fill="#8b949e" font-size="10.5">363 MB</text>
-<text x="340" y="270" fill="#8b949e" font-size="10.5">Nimbalyst</text>
-<rect x="452" y="260" width="118.0" height="13" rx="1.5" fill="#6e7681"/>
-<text x="577.0" y="270" fill="#8b949e" font-size="10.5">649 MB</text>
-<text x="652" y="38" fill="#e6edf3" font-size="13" font-weight="600">Built with</text>
-<text x="652" y="56" fill="#8b949e" font-size="10.5">Electron apps ship their own copy of Chromium,</text>
-<text x="652" y="70" fill="#8b949e" font-size="10.5">which is where most of the size and memory goes.</text>
-<text x="652" y="102" fill="#e6edf3" font-size="10.5" font-weight="600">Harbor</text>
-<text x="764" y="102" fill="#e6edf3" font-size="10.5" font-weight="600">Rust + GTK4</text>
-<text x="846" y="102" fill="#6e7681" font-size="10">native</text>
-<text x="652" y="126" fill="#8b949e" font-size="10.5">Terminal (Konsole)</text>
-<text x="764" y="126" fill="#8b949e" font-size="10.5">Qt</text>
-<text x="846" y="126" fill="#6e7681" font-size="10">native</text>
-<text x="652" y="150" fill="#8b949e" font-size="10.5">MonoCode</text>
-<text x="764" y="150" fill="#8b949e" font-size="10.5">Tauri</text>
-<text x="846" y="150" fill="#6e7681" font-size="10">web view</text>
-<text x="652" y="174" fill="#8b949e" font-size="10.5">Orca</text>
-<text x="764" y="174" fill="#8b949e" font-size="10.5">Electron</text>
-<text x="846" y="174" fill="#6e7681" font-size="10">Chromium</text>
-<text x="652" y="198" fill="#8b949e" font-size="10.5">October</text>
-<text x="764" y="198" fill="#8b949e" font-size="10.5">Electron</text>
-<text x="846" y="198" fill="#6e7681" font-size="10">Chromium</text>
-<text x="652" y="222" fill="#8b949e" font-size="10.5">Nimbalyst</text>
-<text x="764" y="222" fill="#8b949e" font-size="10.5">Electron</text>
-<text x="846" y="222" fill="#6e7681" font-size="10">Chromium</text>
-<text x="652" y="246" fill="#8b949e" font-size="10.5">VS Code</text>
-<text x="764" y="246" fill="#8b949e" font-size="10.5">Electron</text>
-<text x="846" y="246" fill="#6e7681" font-size="10">Chromium</text>
-<text x="652" y="270" fill="#8b949e" font-size="10.5">Cursor</text>
-<text x="764" y="270" fill="#8b949e" font-size="10.5">Electron</text>
-<text x="846" y="270" fill="#6e7681" font-size="10">Chromium</text>
-<rect x="28" y="291" width="11" height="11" fill="url(#hatch)"/>
-<text x="45" y="300" fill="#6e7681" font-size="10">Typical figure, not measured here</text>
-<rect x="228" y="291" width="11" height="11" fill="#6e7681"/>
-<text x="245" y="300" fill="#6e7681" font-size="10">Measured on Fedora 44</text>
-<text x="652" y="300" fill="#6e7681" font-size="10">Checked December 2026.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="466" viewBox="0 0 960 466" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#30363d"/><rect width="2.6" height="6" fill="#6e7681"/></pattern></defs>
+<rect width="960" height="466" rx="12" fill="#0d1117"/>
+<text x="36" y="50" fill="#e6edf3" font-size="17" font-weight="600">App</text>
+<text x="220" y="50" fill="#e6edf3" font-size="17" font-weight="600">Built with</text>
+<text x="410" y="50" fill="#e6edf3" font-size="17" font-weight="600">Memory with sessions open</text>
+<text x="410" y="74" fill="#6e7681" font-size="13.5">the app itself · lower is better</text>
+<text x="720" y="50" fill="#e6edf3" font-size="17" font-weight="600">Download size</text>
+<text x="720" y="74" fill="#6e7681" font-size="13.5">Linux x86_64 · lower is better</text>
+<line x1="36" y1="92" x2="924" y2="92" stroke="#21262d" stroke-width="1.5"/>
+<text x="36" y="125" fill="#9da7b3" font-size="16">Terminal (Konsole)</text>
+<text x="220" y="125" fill="#9da7b3" font-size="16">Qt, native</text>
+<rect x="410" y="112" width="12.9" height="17" rx="2" fill="#6e7681"/>
+<text x="431.92" y="125" fill="#9da7b3" font-size="16">76 MB</text>
+<text x="720" y="125" fill="#9da7b3" font-size="16">already installed</text>
+<rect x="22" y="138" width="916" height="34" rx="7" fill="#e5a443" fill-opacity="0.08"/>
+<text x="36" y="163" fill="#e6edf3" font-size="16" font-weight="600">Harbor</text>
+<text x="220" y="163" fill="#e6edf3" font-size="16" font-weight="600">Rust + GTK4, native</text>
+<rect x="410" y="150" width="15.0" height="17" rx="2" fill="#e5a443"/>
+<text x="433.96" y="163" fill="#e6edf3" font-size="16" font-weight="600">88 MB</text>
+<rect x="720" y="150" width="4.0" height="17" rx="2" fill="#e5a443"/>
+<text x="733" y="163" fill="#e6edf3" font-size="16" font-weight="600">0.7 MB</text>
+<text x="36" y="201" fill="#9da7b3" font-size="16">MonoCode</text>
+<text x="220" y="201" fill="#9da7b3" font-size="16">Tauri</text>
+<rect x="410" y="188" width="51.0" height="17" rx="2" fill="url(#hatch)"/>
+<text x="470.0" y="201" fill="#9da7b3" font-size="16">~300 MB</text>
+<rect x="720" y="188" width="4.4" height="17" rx="2" fill="#6e7681"/>
+<text x="733.382369208714" y="201" fill="#9da7b3" font-size="16">19 MB</text>
+<text x="36" y="239" fill="#9da7b3" font-size="16">Orca</text>
+<text x="220" y="239" fill="#9da7b3" font-size="16">Electron</text>
+<rect x="410" y="226" width="102.0" height="17" rx="2" fill="url(#hatch)"/>
+<text x="521.0" y="239" fill="#9da7b3" font-size="16">~600 MB</text>
+<rect x="720" y="226" width="66.0" height="17" rx="2" fill="#6e7681"/>
+<text x="794.9965752548827" y="239" fill="#9da7b3" font-size="16">285 MB</text>
+<text x="36" y="277" fill="#9da7b3" font-size="16">October</text>
+<text x="220" y="277" fill="#9da7b3" font-size="16">Electron</text>
+<rect x="410" y="264" width="102.0" height="17" rx="2" fill="url(#hatch)"/>
+<text x="521.0" y="277" fill="#9da7b3" font-size="16">~600 MB</text>
+<rect x="720" y="264" width="73.0" height="17" rx="2" fill="#6e7681"/>
+<text x="802.029793267112" y="277" fill="#9da7b3" font-size="16">316 MB</text>
+<text x="36" y="315" fill="#9da7b3" font-size="16">Nimbalyst</text>
+<text x="220" y="315" fill="#9da7b3" font-size="16">Electron</text>
+<rect x="410" y="302" width="119.0" height="17" rx="2" fill="url(#hatch)"/>
+<text x="538.0" y="315" fill="#9da7b3" font-size="16">~700 MB</text>
+<rect x="720" y="302" width="150.0" height="17" rx="2" fill="#6e7681"/>
+<text x="879.0" y="315" fill="#9da7b3" font-size="16">649 MB</text>
+<text x="36" y="353" fill="#9da7b3" font-size="16">VS Code</text>
+<text x="220" y="353" fill="#9da7b3" font-size="16">Electron</text>
+<rect x="410" y="340" width="119.0" height="17" rx="2" fill="url(#hatch)"/>
+<text x="538.0" y="353" fill="#9da7b3" font-size="16">~700 MB</text>
+<rect x="720" y="340" width="83.9" height="17" rx="2" fill="#6e7681"/>
+<text x="812.9193098093722" y="353" fill="#9da7b3" font-size="16">363 MB</text>
+<text x="36" y="391" fill="#9da7b3" font-size="16">Cursor</text>
+<text x="220" y="391" fill="#9da7b3" font-size="16">Electron</text>
+<rect x="410" y="378" width="170.0" height="17" rx="2" fill="url(#hatch)"/>
+<text x="589.0" y="391" fill="#9da7b3" font-size="16">~1,000 MB</text>
+<rect x="720" y="378" width="61.1" height="17" rx="2" fill="#6e7681"/>
+<text x="790.0972734027507" y="391" fill="#9da7b3" font-size="16">264 MB</text>
+<text x="36" y="444" fill="#6e7681" font-size="13">Fedora 44, December 2026. Memory leaves out the claude processes, which are the same in every app.</text>
+<rect x="720" y="433" width="13" height="13" fill="url(#hatch)"/>
+<text x="740" y="444" fill="#6e7681" font-size="13">~ estimated</text>
 </svg>
