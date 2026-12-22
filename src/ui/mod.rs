@@ -6,6 +6,7 @@ mod diff;
 mod dock;
 mod files;
 mod master;
+mod viewer;
 mod git_panel;
 
 use crate::git::{self, Commit, FileChange, Status as GitStatus};
@@ -1305,8 +1306,8 @@ impl App {
                 // A login shell gives Claude the same PATH and tools as Konsole does.
                 argv.extend([shell, "-lc".into(), "exec \"$@\"".into(), "claude".into()]);
                 argv.extend(["claude".into(), "-n".into(), s.name.clone()]);
-                if model::transcript_exists(&acc, &s.id) {
-                    argv.extend(["--resume".into(), s.id.clone()]);
+                if let Some(c) = model::resume_target(&acc, s) {
+                    argv.extend(["--resume".into(), c]);
                 } else {
                     argv.extend(["--session-id".into(), s.id.clone()]);
                     if let (Some(w), None) = (&s.worktree, &wt_path) {
@@ -1694,8 +1695,8 @@ impl App {
         if let Some(e) = &prefs.effort {
             argv.extend(["--effort".into(), e.clone()]);
         }
-        if model::transcript_exists(&acc, &s.id) {
-            argv.extend(["--resume".into(), s.id.clone()]);
+        if let Some(c) = model::resume_target(&acc, &s) {
+            argv.extend(["--resume".into(), c]);
         } else {
             argv.extend(["--session-id".into(), s.id.clone()]);
             if let (Some(w), None) = (&s.worktree, &wt_path) {
@@ -1812,52 +1813,117 @@ impl App {
         }
     }
 
-    /// Open a file from the Files tree as a read-only page in the selected session.
+    /// Open a file from the Files tree as a read-only page in the selected session:
+    /// code with highlighting, images, PDFs, CSV/TSV as a table, anything else as a card.
     fn open_file(self: &Rc<Self>, dir: &str, rel: &str) {
         let path = format!("{dir}/{rel}");
-        let w = self.weak();
-        let (rel, dir) = (rel.to_string(), dir.to_string());
-        spawn_git(
-            move || {
-                let Ok(bytes) = std::fs::read(&path) else { return "(could not read this file)".to_string() };
-                if bytes.iter().take(8192).any(|b| *b == 0) {
-                    return "(binary file: open it in VS Code or a viewer)".to_string();
-                }
-                let max = 600_000;
-                let mut t = String::from_utf8_lossy(&bytes[..bytes.len().min(max)]).into_owned();
-                if bytes.len() > max {
-                    t.push_str("\n… (cut here: file too long to show)");
-                }
-                t
-            },
-            move |text| {
-                let Some(a) = w.upgrade() else { return };
-                let name = base_name(&rel);
-                let folder = std::path::Path::new(&rel).parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
-                let icon = a.icons.borrow().widget(&name);
-                let (a2, full) = (a.clone(), format!("{dir}/{rel}"));
-                let Some(id) = a.selected.borrow().clone() else { return };
-                let Some(l) = a.live.borrow().get(&id).cloned() else { return };
-                let wl = Rc::downgrade(&l);
-                let page = diff::file_page(
-                    icon,
-                    &name,
-                    &folder,
-                    &text,
-                    move || a2.open_in_code(&full),
+        let name = base_name(rel);
+        let folder = std::path::Path::new(rel).parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
+        let icon = self.icons.borrow().widget(&name);
+        let closer = self.diff_closer();
+        match viewer::what_for(&name) {
+            viewer::What::Image => self.show_page(&viewer::image_page(icon, &name, &folder, &path, closer)),
+            viewer::What::Pdf => self.show_page(&viewer::pdf_page(icon, &name, &folder, &path, closer)),
+            viewer::What::Table(sep) => {
+                let w = self.weak();
+                let p2 = path.clone();
+                spawn_git(
                     move || {
-                        if let Some(l) = wl.upgrade() {
-                            close_diff(&l);
+                        let bytes = std::fs::read(&p2).ok()?;
+                        let text = String::from_utf8_lossy(&bytes[..bytes.len().min(64 << 20)]).into_owned();
+                        let mut t = viewer::parse_table(&text, sep);
+                        let max = 2_000_000;
+                        t.text = if text.len() > max {
+                            let mut end = max;
+                            while !text.is_char_boundary(end) {
+                                end -= 1;
+                            }
+                            format!("{}\n… (cut here: file too long to show)", &text[..end])
+                        } else {
+                            text
+                        };
+                        Some(t)
+                    },
+                    move |t| {
+                        let Some(a) = w.upgrade() else { return };
+                        let closer = a.diff_closer();
+                        match t {
+                            Some(t) => a.show_page(&viewer::table_page(icon, &name, &folder, &path, t, closer)),
+                            None => a.show_page(&viewer::other_page(icon, &name, &folder, &path, closer)),
                         }
                     },
                 );
-                while let Some(c) = l.diff_slot.first_child() {
-                    l.diff_slot.remove(&c);
-                }
-                l.diff_slot.append(&page);
-                l.body.set_visible_child_name("diff");
-            },
-        );
+            }
+            viewer::What::Text => {
+                let w = self.weak();
+                let p2 = path.clone();
+                spawn_git(
+                    move || {
+                        let bytes = std::fs::read(&p2).ok()?;
+                        if bytes.iter().take(8192).any(|b| *b == 0) {
+                            return None;
+                        }
+                        let max = 600_000;
+                        let mut t = String::from_utf8_lossy(&bytes[..bytes.len().min(max)]).into_owned();
+                        if bytes.len() > max {
+                            t.push_str("\n… (cut here: file too long to show)");
+                        }
+                        Some(t)
+                    },
+                    move |text| {
+                        let Some(a) = w.upgrade() else { return };
+                        let closer = a.diff_closer();
+                        let Some(text) = text else {
+                            a.show_page(&viewer::other_page(icon, &name, &folder, &path, closer));
+                            return;
+                        };
+                        let has_code = ["code-insiders", "code"].iter().any(|b| glib::find_program_in_path(b).is_some());
+                        let (a2, full) = (a.clone(), path.clone());
+                        let page = diff::file_page(
+                            icon,
+                            &name,
+                            &folder,
+                            &text,
+                            if has_code { "Open in VS Code" } else { "Open with default app" },
+                            move || {
+                                if has_code {
+                                    a2.open_in_code(&full)
+                                } else {
+                                    viewer::open_default(&full)
+                                }
+                            },
+                            closer,
+                        );
+                        a.show_page(&page);
+                    },
+                );
+            }
+        }
+    }
+
+    /// Closes the file/diff page of the selected session.
+    fn diff_closer(self: &Rc<Self>) -> impl Fn() + 'static {
+        let wl = self
+            .selected
+            .borrow()
+            .as_ref()
+            .and_then(|id| self.live.borrow().get(id).map(Rc::downgrade));
+        move || {
+            if let Some(l) = wl.as_ref().and_then(|w| w.upgrade()) {
+                close_diff(&l);
+            }
+        }
+    }
+
+    /// Put a page in place of the selected session's chat/terminal.
+    fn show_page(&self, page: &gtk::Box) {
+        let Some(id) = self.selected.borrow().clone() else { return };
+        let Some(l) = self.live.borrow().get(&id).cloned() else { return };
+        while let Some(c) = l.diff_slot.first_child() {
+            l.diff_slot.remove(&c);
+        }
+        l.diff_slot.append(page);
+        l.body.set_visible_child_name("diff");
     }
 
     /// Show a diff inside the selected session, in place of its chat/terminal.
@@ -2382,6 +2448,7 @@ impl App {
                     effort: None,
                     terminals: Vec::new(),
                     parent: None,
+                    conversation: None,
                 };
                 {
                     let mut st = a.state.borrow_mut();
@@ -2490,6 +2557,39 @@ impl App {
         self.save();
     }
 
+    /// Follow /clear, /new and /resume in Claude terminals: remember the conversation each
+    /// running `claude` is on now, so reopening Harbor resumes that one and not the first.
+    fn track_conversations(&self) {
+        let running: Vec<(String, i32)> = self
+            .live
+            .borrow()
+            .iter()
+            .filter_map(|(id, l)| l.pid.get().map(|p| (id.clone(), p)))
+            .collect();
+        let mut changed = false;
+        for (id, pid) in running {
+            let acc = {
+                let st = self.state.borrow();
+                match st.session(&id) {
+                    Some(s) if s.kind == Kind::Claude => model::account(&s.account),
+                    _ => continue,
+                }
+            };
+            let Some(conv) = model::live_conversation(&acc, pid) else { continue };
+            let mut st = self.state.borrow_mut();
+            if let Some(s) = st.sessions.iter_mut().find(|s| s.id == id) {
+                let new = (conv != s.id).then_some(conv);
+                if s.conversation != new {
+                    s.conversation = new;
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            self.save();
+        }
+    }
+
     fn install_timers(self: &Rc<Self>) {
         // Session activity: working / waiting / finished.
         let w = self.weak();
@@ -2504,6 +2604,7 @@ impl App {
         let w = self.weak();
         glib::timeout_add_local(Duration::from_secs(3), move || {
             let Some(a) = w.upgrade() else { return glib::ControlFlow::Break };
+            a.track_conversations();
             if a.window.is_active() {
                 a.refresh_git(false);
                 a.refresh_projects();
@@ -2604,6 +2705,7 @@ impl App {
     }
 
     fn on_close_request(self: &Rc<Self>, win: &gtk::ApplicationWindow) -> glib::Propagation {
+        self.track_conversations();
         {
             let mut st = self.state.borrow_mut();
             st.window_size = Some((win.width(), win.height()));

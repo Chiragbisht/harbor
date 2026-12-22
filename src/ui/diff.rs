@@ -168,6 +168,7 @@ pub(super) fn file_page(
     title: &str,
     subtitle: &str,
     text: &str,
+    code_label: &str,
     on_code: impl Fn() + 'static,
     on_close: impl Fn() + 'static,
 ) -> gtk::Box {
@@ -181,7 +182,7 @@ pub(super) fn file_page(
     sub.set_ellipsize(pango::EllipsizeMode::Start);
     sub.set_hexpand(true);
     head.append(&sub);
-    let code = gtk::Button::with_label("Open in VS Code");
+    let code = gtk::Button::with_label(code_label);
     code.add_css_class("ghost");
     code.connect_clicked(move |_| on_code());
     head.append(&code);

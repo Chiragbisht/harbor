@@ -424,3 +424,15 @@ textview.code-view gutter { padding-right: 8px; }
 button.update-pill { font-size: 12px; min-height: 26px; padding: 0 12px; border-radius: 999px; background: #e5a443; color: #1a1a1c; font-weight: 600; }
 button.update-pill:hover { background: #f0b65c; }
 button.update-pill:disabled { background: #3a3326; color: #e5a443; }
+
+/* ---------- file viewers ---------- */
+picture.image-view { margin: 16px; }
+.pdf-pages { padding: 20px 24px 40px; }
+picture.pdf-page { background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+columnview.data-table { background: #1e1e21; font-size: 12.5px; }
+columnview.data-table > header > button { background: #242428; color: #ededed; font-weight: 600; padding: 4px 8px; }
+columnview.data-table > listview > row { background: #1e1e21; }
+columnview.data-table > listview > row:nth-child(even) { background: #212124; }
+columnview.data-table > listview > row > cell { padding: 3px 8px; }
+.file-card-name { font-size: 15px; font-weight: 600; color: #ededed; }
+button.zoom { min-width: 26px; padding: 2px 6px; font-size: 16px; }

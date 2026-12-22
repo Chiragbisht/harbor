@@ -219,10 +219,18 @@ impl GitPanel {
             let what = if staged { "Staged" } else if f.index == '?' { "New file" } else { "Working tree" };
             let subtitle = if folder.is_empty() { what.to_string() } else { format!("{folder}  ·  {what}") };
             let wa = Rc::downgrade(&a);
+            let (dir2, rel) = (dir.clone(), f.path.clone());
             spawn_git(
                 move || if staged { git::diff_staged(&dir, &f.path) } else { git::diff_worktree(&dir, &f) },
                 move |text| {
-                    if let Some(a) = wa.upgrade() {
+                    let Some(a) = wa.upgrade() else { return };
+                    // A binary file (image, PDF, …) has no text diff: show the file itself.
+                    let binary = text.starts_with("Binary files")
+                        || text.contains("\nBinary files ")
+                        || text.starts_with("(no text changes: mode change or binary file)");
+                    if binary && std::path::Path::new(&dir2).join(&rel).is_file() {
+                        a.open_file(&dir2, &rel);
+                    } else {
                         a.open_diff(&name, &name, &subtitle, &text);
                     }
                 },

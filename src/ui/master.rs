@@ -489,6 +489,7 @@ impl App {
             effort: None,
             terminals: Vec::new(),
             parent,
+            conversation: None,
         };
         {
             let mut st = self.state.borrow_mut();
@@ -704,6 +705,7 @@ impl App {
                     effort: None,
                     terminals: Vec::new(),
                     parent: from,
+                    conversation: None,
                 };
                 self.state.borrow_mut().sessions.push(s);
                 self.save();

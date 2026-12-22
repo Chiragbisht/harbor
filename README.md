@@ -37,7 +37,7 @@
 - **Left: your sessions.** Grouped by repo, each with its branch, account and a status dot (working, ready, or waiting for you). Start a new one with **New session**: a chat, Claude's own terminal, or a plain shell. Sessions that don't belong to a repo go under **Home**.
 - **Middle: the session.** Chat with Claude, pick the model, effort and permission mode, and see what it's doing in the background. Switch to **Claude terminal** any time without stopping the work. The 5-hour and weekly limit meters sit next to the input.
 - **Bottom: terminals.** Open as many shells per session as you like for dev servers and builds, and restart any of them with one click.
-- **Right: source control and files.** Staged and changed files with your VS Code file icons, commit, push, pull, and a commit graph. Click a file to see its diff, or browse the folder tree and read code with syntax highlighting.
+- **Right: source control and files.** Staged and changed files with your VS Code file icons, commit, push, pull, and a commit graph. Click a file to see its diff, or browse the folder tree: code opens with syntax highlighting, and images, PDFs and CSV tables open right there too.
 - **Top: tabs** for the sessions you have open. They keep running when you switch away.
 
 Two more things live in the sidebar:

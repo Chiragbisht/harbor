@@ -68,6 +68,10 @@ pub struct Session {
     /// Which master chat created this session; it gets a note when the session finishes a task it gave.
     #[serde(default)]
     pub parent: Option<Space>,
+    /// The Claude conversation this session is on now, when it has moved off `id`
+    /// (after /clear, /new or /resume in the Claude terminal). Reopening resumes this one.
+    #[serde(default)]
+    pub conversation: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -286,6 +290,28 @@ pub fn transcript_path(acc: &Account, session_id: &str) -> Option<PathBuf> {
 
 pub fn transcript_exists(acc: &Account, session_id: &str) -> bool {
     transcript_path(acc, session_id).is_some()
+}
+
+/// The conversation a running `claude` (by pid) is on, from Claude Code's own
+/// `<config>/sessions/<pid>.json`. It changes when the user runs /clear, /new or /resume.
+pub fn live_conversation(acc: &Account, pid: i32) -> Option<String> {
+    let t = fs::read_to_string(acc.config_dir().join("sessions").join(format!("{pid}.json"))).ok()?;
+    let v: serde_json::Value = serde_json::from_str(&t).ok()?;
+    if v.get("pid").and_then(|p| p.as_i64()) != Some(pid as i64) {
+        return None;
+    }
+    v.get("sessionId").and_then(|x| x.as_str()).filter(|x| !x.is_empty()).map(String::from)
+}
+
+/// Which conversation to resume for a session: the latest one it moved to, else its own id.
+/// None means nothing was saved yet, so a new conversation starts under the session's id.
+pub fn resume_target(acc: &Account, s: &Session) -> Option<String> {
+    if let Some(c) = &s.conversation
+        && transcript_exists(acc, c)
+    {
+        return Some(c.clone());
+    }
+    transcript_exists(acc, &s.id).then(|| s.id.clone())
 }
 
 /// Lowercase, dash-separated, safe for a branch / folder name.
